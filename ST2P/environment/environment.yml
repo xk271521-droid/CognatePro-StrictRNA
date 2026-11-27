@@ -1,6 +1,8 @@
 name: st2p
 channels:
   - pytorch
+  - torchvision
+  - einops
   - conda-forge
   - defaults
 dependencies:
@@ -17,3 +19,4 @@ dependencies:
   - pip:
       - muon
       - scanpy
+      - torch-geometric==2.6.1

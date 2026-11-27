@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import statistics
+from pathlib import Path
 
 import numpy as np
 
@@ -69,7 +70,7 @@ def evaluate(key):
     return rows
 
 
-def aggregate(partial=False):
+def aggregate(output_dir, partial=False):
     cog = read_json(OUT / "cognatepro_source_fitted.json")
     all_rows = list(cog)
     all_rows.extend(read_json(OUT / "nichetrans_source_fitted.json"))
@@ -109,10 +110,11 @@ def aggregate(partial=False):
     for r in all_rows:
         detailed.append({**{k: r[k] for k in ("model", "group", "direction", "target", "rho")},
                          **{f"{stage}_{k}": v for stage in ("raw", "strict") for k, v in r[stage].items()}})
+    output_dir.mkdir(parents=True, exist_ok=True)
     for name, rows in (("five_model_source_fitted", detailed), ("five_model_grouped", summaries)):
         if partial:
             name += "_same_only"
-        with (OUT / f"{name}.csv").open("x", newline="", encoding="utf-8-sig") as f:
+        with (output_dir / f"{name}.csv").open("x", newline="", encoding="utf-8-sig") as f:
             writer = csv.DictWriter(f, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
@@ -122,9 +124,10 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("mode", choices=tuple(KEYS) + ("all",))
     cli.add_argument("--partial", action="store_true")
+    cli.add_argument("--output-dir", type=Path, default=OUT / "recomputed")
     args = cli.parse_args()
     if args.mode == "all":
-        aggregate(args.partial)
+        aggregate(args.output_dir, args.partial)
     else:
         result = evaluate(args.mode)
         if args.partial:
@@ -133,4 +136,4 @@ if __name__ == "__main__":
                 print(r["model"], r["direction"], r["strict"]["PCC-Pro"], r["strict"]["RMSE-Global"])
         else:
             assert len(result) == 18, (args.mode, len(result))
-            save(f"{args.mode}_source_fitted", result)
+            save(f"{args.mode}_source_fitted", result, args.output_dir)

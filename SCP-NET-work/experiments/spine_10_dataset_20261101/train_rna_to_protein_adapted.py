@@ -29,5 +29,9 @@ def benchmark_source():
 
 
 if __name__ == "__main__":
+    if sys.version_info < (3, 10):
+        raise SystemExit("Use Python 3.10 for SPINE with ST2P/environment/requirements-spine.txt.")
+    if not SCRIPT.is_file():
+        raise SystemExit("Initialize the pinned SPINE source with git submodule update --init --recursive.")
     sys.path.insert(0, str(UPSTREAM))
     exec(compile(benchmark_source(), str(__file__), "exec"), {"__name__": "__main__", "__file__": __file__})

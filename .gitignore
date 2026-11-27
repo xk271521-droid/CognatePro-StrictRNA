@@ -6,6 +6,7 @@ __pycache__/
 ST2P/data/
 SCP-NET-work/runs/
 source_predictions/
+recomputed/
 *.h5
 *.h5ad
 *.pt

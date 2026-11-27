@@ -146,8 +146,9 @@ def baseline(model, r, expected_obs, expected_truth):
     return np.ascontiguousarray(pred[np.ix_(rows, columns)], dtype=np.float32), str(path.relative_to(ROOT))
 
 
-def save(name, rows):
-    with (OUT / f"{name}.json").open("x", encoding="utf-8") as f:
+def save(name, rows, output_dir):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    with (output_dir / f"{name}.json").open("x", encoding="utf-8") as f:
         json.dump(rows, f, indent=2, allow_nan=False)
     flat = []
     for r in rows:
@@ -155,13 +156,13 @@ def save(name, rows):
         for prefix in ("raw", "strict"):
             row.update({f"{prefix}_{key}": val for key, val in r[prefix].items()})
         flat.append(row)
-    with (OUT / f"{name}.csv").open("x", newline="", encoding="utf-8-sig") as f:
+    with (output_dir / f"{name}.csv").open("x", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=list(flat[0]))
         writer.writeheader()
         writer.writerows(flat)
 
 
-def run_fixed():
+def run_fixed(output_dir):
     rows = []
     for r, c in cases():
         target = r["target"]
@@ -176,7 +177,7 @@ def run_fixed():
             rows.append(row)
         print("fixed", r["direction"], len(rows), flush=True)
     assert len(rows) == 90
-    save("shared_fixed", rows)
+    save("shared_fixed", rows, output_dir)
 
 
 @functools.lru_cache(maxsize=4)
@@ -219,7 +220,7 @@ def fit(source_info):
     return best
 
 
-def run_niche():
+def run_niche(output_dir):
     import torch
     sys.path.insert(0, str(ROOT / "upstream/NicheTrans"))
     from model.nicheTrans import NicheTrans
@@ -270,10 +271,12 @@ def run_niche():
         del model
         print("source-fitted", direction, len(results), "rho", rho, "validation delta", abs(reproduced - archived), flush=True)
     assert len(results) == 18
-    save("nichetrans_source_fitted", results)
+    save("nichetrans_source_fitted", results, output_dir)
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("mode", choices=["fixed", "niche"])
-    {"fixed": run_fixed, "niche": run_niche}[cli.parse_args().mode]()
+    cli.add_argument("--output-dir", type=Path, default=OUT / "recomputed")
+    args = cli.parse_args()
+    {"fixed": run_fixed, "niche": run_niche}[args.mode](args.output_dir)
