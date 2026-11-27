@@ -1,0 +1,12 @@
+[submodule "DGAT"]
+	path = upstream/DGAT
+	url = https://github.com/osmanbeyoglulab/DGAT.git
+[submodule "DPAS-Graph"]
+	path = upstream/DPAS-Graph
+	url = https://github.com/xmy413/DPAS-Graph.git
+[submodule "NicheTrans"]
+	path = upstream/NicheTrans
+	url = https://github.com/YSTLab/NicheTrans.git
+[submodule "SPINE"]
+	path = upstream/SPINE
+	url = https://github.com/VitaIntelli-CQU/SPINE.git

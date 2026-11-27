@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+ST2P/data/
+SCP-NET-work/runs/
+source_predictions/
+*.h5
+*.h5ad
+*.pt
+*.pth
+*.npy
+*.npz
+*.log
